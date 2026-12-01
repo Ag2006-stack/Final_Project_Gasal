@@ -1,0 +1,2 @@
+# Test Plan
+Run cd backend && npm test to execute all 12 automated HTTP integration tests covering auth (200/401), RBAC (401/403), admin CRUD (201/200), catalog pagination (200), invalid coupon (422), unsigned/signed webhooks (401/404), grounded AI (200/422), PC compatibility (200), admin dashboard (200), order state machine (409/404), and AI length guardrail (422).

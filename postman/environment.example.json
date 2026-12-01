@@ -1,0 +1,7 @@
+{
+  "name": "CoreSpec Local Environment",
+  "values": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1", "enabled": true },
+    { "key": "customerToken", "value": "", "enabled": true }
+  ]
+}

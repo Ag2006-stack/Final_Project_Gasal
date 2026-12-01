@@ -1,0 +1,136 @@
+openapi: 3.0.3
+info:
+  title: CoreSpec Hardware Store API
+  version: 1.0.0
+  description: REST API for CoreSpec PC parts store, Maya Sandbox checkout, and grounded Gemini AI.
+servers:
+  - url: http://localhost:5000/api/v1
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register customer account
+      responses: { '201': { description: Created }, '409': { description: Email exists }, '422': { description: Validation error } }
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in and get JWT
+      responses: { '200': { description: Authenticated }, '401': { description: Invalid credentials } }
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: Get current authenticated user
+      security: [{ BearerAuth: [] }]
+      responses: { '200': { description: Current user }, '401': { description: Unauthorized } }
+  /products:
+    get:
+      tags: [Products]
+      summary: List products with search, filter, sort, and pagination
+      responses: { '200': { description: Product list } }
+    post:
+      tags: [Products]
+      summary: Create hardware product (Admin)
+      security: [{ BearerAuth: [] }]
+      responses: { '201': { description: Created }, '403': { description: Forbidden }, '422': { description: Invalid input } }
+  /products/{id}:
+    get:
+      tags: [Products]
+      summary: Get product details
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Product }, '404': { description: Not found } }
+    put:
+      tags: [Products]
+      summary: Replace product (Admin)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Updated } }
+    patch:
+      tags: [Products]
+      summary: Update stock (Admin)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Stock updated } }
+    delete:
+      tags: [Products]
+      summary: Delete product if unused (Admin)
+      security: [{ BearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Deleted }, '409': { description: Product in use } }
+  /cart:
+    get:
+      tags: [Cart]
+      summary: Get customer cart
+      security: [{ BearerAuth: [] }]
+      responses: { '200': { description: Cart } }
+  /cart/items:
+    post:
+      tags: [Cart]
+      summary: Add item to cart
+      security: [{ BearerAuth: [] }]
+      responses: { '200': { description: Updated cart }, '409': { description: Insufficient stock } }
+  /cart/coupon:
+    post:
+      tags: [Cart]
+      summary: Validate and apply coupon
+      security: [{ BearerAuth: [] }]
+      responses: { '200': { description: Discount applied }, '422': { description: Invalid coupon } }
+  /builds/compatibility:
+    post:
+      tags: [PC Builder]
+      summary: Validate CPU/Motherboard/RAM compatibility and PSU wattage
+      responses: { '200': { description: Compatibility report } }
+  /checkout:
+    post:
+      tags: [Orders]
+      summary: Create order and Maya Sandbox checkout session
+      security: [{ BearerAuth: [] }]
+      responses: { '200': { description: Checkout URL }, '409': { description: Out of stock }, '422': { description: Empty cart } }
+  /webhooks/maya:
+    post:
+      tags: [Orders]
+      summary: Receive HMAC-signed Maya payment webhook
+      responses: { '200': { description: Processed }, '401': { description: Invalid signature } }
+  /orders:
+    get:
+      tags: [Orders]
+      summary: List user orders
+      security: [{ BearerAuth: [] }]
+      responses: { '200': { description: Orders } }
+  /orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Get order details and reconcile Maya payment
+      security: [{ BearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Order detail }, '404': { description: Not found } }
+  /orders/{id}/cancel:
+    post:
+      tags: [Orders]
+      summary: Cancel unpaid order and restore stock
+      security: [{ BearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Cancelled }, '409': { description: Cannot cancel paid order } }
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      summary: Sales KPIs and low-stock summary
+      security: [{ BearerAuth: [] }]
+      responses: { '200': { description: Dashboard summary }, '403': { description: Forbidden } }
+  /admin/orders/{id}/status:
+    patch:
+      tags: [Admin]
+      summary: Update order lifecycle status
+      security: [{ BearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { '200': { description: Status updated }, '409': { description: Illegal transition } }
+  /ai/discover:
+    post:
+      tags: [AI]
+      summary: Grounded Gemini AI hardware advisor
+      responses: { '200': { description: Grounded products }, '422': { description: Invalid prompt } }

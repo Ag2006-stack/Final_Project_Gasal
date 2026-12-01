@@ -1,0 +1,3 @@
+# Individual Contribution Statement
+- **Ag A. Gasal:** Full-stack architecture, Express REST API, Auth/RBAC, Product CRUD, Cart/Coupon engine, Maya Sandbox Checkout/Webhook/Reconciliation, PC Compatibility service, Gemini AI grounding, React Frontend, OpenAPI/Swagger, tests, and docs.
+- **Godfred Dublin:** System modeling, ERD & database constraint review, QA test execution, code review verification, and defense preparation.

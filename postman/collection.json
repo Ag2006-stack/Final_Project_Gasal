@@ -1,0 +1,35 @@
+{
+  "info": { "name": "CoreSpec Hardware Store API v1", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "customerToken", "value": "" },
+    { "key": "productId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Login Customer",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200)); pm.collectionVariables.set('customerToken', pm.response.json().data.token);"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/auth/login", "body": { "mode": "raw", "raw": "{\"email\":\"testcust1@example.com\",\"password\":\"Password123!\"}" } }
+    },
+    {
+      "name": "List Products",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200)); const d = pm.response.json().data; if (d.length) pm.collectionVariables.set('productId', d[0].id);"] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/products" }
+    },
+    {
+      "name": "PC Build Compatibility",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/builds/compatibility", "body": { "mode": "raw", "raw": "{\"productIds\":[\"{{productId}}\"]}" } }
+    },
+    {
+      "name": "Maya Webhook Unsigned (401)",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/webhooks/maya", "body": { "mode": "raw", "raw": "{\"id\":\"evt_1\",\"paymentStatus\":\"PAYMENT_SUCCESS\"}" } }
+    },
+    {
+      "name": "AI Hardware Discovery",
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 OK', () => pm.response.to.have.status(200));"] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/ai/discover", "body": { "mode": "raw", "raw": "{\"prompt\":\"gaming gpu\"}" } }
+    }
+  ]
+}

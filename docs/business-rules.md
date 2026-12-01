@@ -1,0 +1,3 @@
+# Business Rules
+- **BR-01 Compatibility (POST /api/v1/builds/compatibility):** Validates CPU/Motherboard socket (AM4, AM5, LGA1700), DDR4/DDR5 memory, and 1.25x PSU wattage headroom.
+- **BR-02 Order Lifecycle (POST /api/v1/orders/:id/cancel, PATCH /api/v1/admin/orders/:id/status):** Enforces pending_payment -> paid -> processing -> shipped -> delivered or cancelled, returning 409 on illegal transitions and restoring stock on cancellation.
