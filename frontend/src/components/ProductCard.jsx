@@ -14,7 +14,7 @@ export default function ProductCard({ product, index = 0 }) {
 
   const outOfStock = Number(product.stock ?? 0) <= 0;
   const imgSrc = product.imageUrl || product.image || '/icons/icon-192x192.png';
-  const loadingStrategy = index < 4 ? 'eager' : 'lazy';
+  const isAboveFold = index < 4;
 
   const handleQuickAdd = async () => {
     if (!isAuthenticated) {
@@ -33,14 +33,21 @@ export default function ProductCard({ product, index = 0 }) {
 
   return (
     <article className="product-card">
-      <Link to={`/products/${product.id}`} className="product-img-wrap" aria-label={`View ${product.brand} ${product.name}`}>
+      <Link
+        to={`/products/${product.id}`}
+        className="product-img-wrap"
+        aria-label={`View ${product.brand} ${product.name}`}
+      >
         <span className="brand-tag">{product.brand}</span>
         <img
           src={imgSrc}
           alt={`${product.brand} ${product.name}`}
+          width="400"
+          height="400"
           className="product-card-img"
-          loading={loadingStrategy}
+          loading={isAboveFold ? 'eager' : 'lazy'}
           decoding="async"
+          fetchPriority={index === 0 ? 'high' : undefined}
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = '/icons/icon-192x192.png';
