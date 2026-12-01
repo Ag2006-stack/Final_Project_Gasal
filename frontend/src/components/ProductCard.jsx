@@ -5,7 +5,7 @@ import { useCart } from '../context/CartContext';
 import { useNetworkStatus } from '../context/NetworkStatusContext';
 import { formatCurrency } from '../utils/formatters';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, index = 0 }) {
   const { isAuthenticated } = useAuth();
   const { addItem } = useCart();
   const { isOnline } = useNetworkStatus();
@@ -13,6 +13,8 @@ export default function ProductCard({ product }) {
   const [adding, setAdding] = useState(false);
 
   const outOfStock = Number(product.stock ?? 0) <= 0;
+  const imgSrc = product.imageUrl || product.image || '/icons/icon-192x192.png';
+  const loadingStrategy = index < 4 ? 'eager' : 'lazy';
 
   const handleQuickAdd = async () => {
     if (!isAuthenticated) {
@@ -34,10 +36,11 @@ export default function ProductCard({ product }) {
       <Link to={`/products/${product.id}`} className="product-img-wrap" aria-label={`View ${product.brand} ${product.name}`}>
         <span className="brand-tag">{product.brand}</span>
         <img
-          src={product.imageUrl || '/icons/icon-192x192.png'}
+          src={imgSrc}
           alt={`${product.brand} ${product.name}`}
           className="product-card-img"
-          loading="lazy"
+          loading={loadingStrategy}
+          decoding="async"
           onError={(e) => {
             e.currentTarget.onerror = null;
             e.currentTarget.src = '/icons/icon-192x192.png';

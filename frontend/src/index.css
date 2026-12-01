@@ -32,7 +32,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Override unstyled browser link colors/underlines globally */
 a,
 a:visited,
 a:hover,
@@ -80,6 +79,7 @@ header,
   top: 0;
   z-index: 20;
   width: 100%;
+  min-height: 58px;
   background: var(--bg-app);
   border-bottom: 1px solid var(--border);
   padding: 0.65rem 1rem;
@@ -196,6 +196,7 @@ header a[href="/bag"] {
 
 .hero-banner {
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  min-height: 188px;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -206,6 +207,10 @@ header a[href="/bag"] {
   .hero-card,
   .card {
     padding: 1.35rem;
+  }
+
+  .hero-banner {
+    min-height: 210px;
   }
 }
 
@@ -241,6 +246,7 @@ header a[href="/bag"] {
   gap: 0.5rem;
   overflow-x: auto;
   padding: 0.75rem 0;
+  min-height: 58px;
   scrollbar-width: none;
 }
 
@@ -258,6 +264,7 @@ header a[href="/bag"] {
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-main);
+  text-decoration: none;
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
@@ -283,7 +290,6 @@ header a[href="/bag"] {
   flex-wrap: wrap;
 }
 
-/* Search Input + Filter Button Row */
 .search-row {
   display: flex;
   align-items: stretch;
@@ -392,6 +398,7 @@ header a[href="/bag"] {
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

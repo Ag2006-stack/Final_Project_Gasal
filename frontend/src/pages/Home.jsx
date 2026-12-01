@@ -13,7 +13,7 @@ export default function Home() {
   useEffect(() => {
     const controller = new AbortController();
     productsApi
-      .list({ limit: 6 }, controller.signal)
+      .list({ limit: 4 }, controller.signal)
       .then(({ data }) => {
         setFeatured(Array.isArray(data) ? data : data?.items || []);
         setError(null);
@@ -37,7 +37,7 @@ export default function Home() {
         <p className="hero-subtitle">
           Compare verified specs or describe your build budget to our Spec AI for instant recommendations.
         </p>
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <Link to="/ai-assistant" className="btn btn-accent">
             <IconSparkles size={16} />
             <span>Ask Spec AI</span>
@@ -60,7 +60,7 @@ export default function Home() {
           <h2 id="featured-heading" className="section-title">
             Featured Hardware
           </h2>
-          <Link to="/products" style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#1d4ed8', textDecoration: 'none' }}>
+          <Link to="/products" style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#38bdf8', textDecoration: 'none' }}>
             View All →
           </Link>
         </div>
@@ -75,8 +75,8 @@ export default function Home() {
           </div>
         ) : (
           <div className="product-grid">
-            {featured.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {featured.map((product, index) => (
+              <ProductCard key={product.id} product={product} index={index} />
             ))}
           </div>
         )}
