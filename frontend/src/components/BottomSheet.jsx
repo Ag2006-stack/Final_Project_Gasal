@@ -3,14 +3,13 @@ export default function BottomSheet({ open, title, onClose, children }) {
 
   return (
     <div
-      className="sheet-backdrop"
+      className="drawer-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
-      <div className="sheet-panel" onClick={(e) => e.stopPropagation()}>
-        <div className="sheet-handle" aria-hidden="true" />
+      <div className="bottom-sheet" onClick={(e) => e.stopPropagation()}>
         <div
           style={{
             display: 'flex',

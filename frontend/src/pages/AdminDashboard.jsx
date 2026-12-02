@@ -40,11 +40,13 @@ export default function AdminDashboard() {
   const openCreateModal = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
+    setFeedback(null);
     setSheetOpen(true);
   };
 
   const openEditModal = (product) => {
     setEditingId(product.id);
+    setFeedback(null);
     setForm({
       brand: product.brand || '',
       name: product.name || '',
@@ -133,7 +135,7 @@ export default function AdminDashboard() {
         Signed in as <strong>{user?.email}</strong> ({user?.role})
       </div>
 
-      {feedback && (
+      {feedback && !sheetOpen && (
         <div className={`alert ${feedback.type === 'error' ? 'alert-error' : 'alert-success'}`}>
           {feedback.text}
         </div>
@@ -192,115 +194,161 @@ export default function AdminDashboard() {
         title={editingId ? 'Edit Hardware Product' : 'Add Hardware Product'}
         onClose={() => setSheetOpen(false)}
       >
-        <form onSubmit={handleSaveProduct}>
-          <div className="form-group">
-            <label htmlFor="prod-photo" className="form-label">
-              Upload Real Product Photo (JPG/PNG/WebP)
-            </label>
+        <form className="admin-product-form" onSubmit={handleSaveProduct}>
+          <p className="admin-form-intro">
+            {editingId
+              ? 'Update the product details and save your changes.'
+              : 'Add a product to your catalog. Fields marked required must be filled in.'}
+          </p>
+
+          <section className="admin-form-section" aria-labelledby="admin-image-heading">
+            <h3 id="admin-image-heading" className="admin-form-section-title">Product image</h3>
+            <div className="admin-image-card">
+              <div className="admin-image-preview">
+                {form.imageUrl ? (
+                  <img
+                    src={form.imageUrl}
+                    alt="Product preview"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/icons/icon-192x192.png';
+                    }}
+                  />
+                ) : (
+                  <span className="admin-image-placeholder">No image</span>
+                )}
+              </div>
+              <div className="admin-image-controls">
+                <p className="admin-image-title">Show customers what they are buying</p>
+                <p className="admin-field-hint">JPG, PNG or WebP. A square image works best.</p>
+                <label htmlFor="prod-photo" className="btn btn-secondary admin-upload-button">
+                  {uploadingPhoto ? 'Uploading photo...' : form.imageUrl ? 'Replace photo' : 'Choose photo'}
+                </label>
+              </div>
+            </div>
             <input
               id="prod-photo"
               type="file"
-              accept="image/*"
-              className="form-input"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
               onChange={handlePhotoUpload}
               disabled={uploadingPhoto}
             />
-            {uploadingPhoto && <span style={{ fontSize: '0.8125rem', color: '#1d4ed8' }}>Uploading photo...</span>}
-            {form.imageUrl && (
-              <img
-                src={form.imageUrl}
-                alt="Preview"
-                style={{ width: '96px', height: '96px', objectFit: 'cover', borderRadius: '10px', marginTop: '6px' }}
+            <label className="admin-form-field" htmlFor="prod-img">
+              <span>Or use an image URL</span>
+              <input
+                id="prod-img"
+                type="url"
+                placeholder="https://example.com/product-image.jpg"
+                value={form.imageUrl}
+                onChange={(e) => setForm((prev) => ({ ...prev, imageUrl: e.target.value }))}
               />
-            )}
-          </div>
+            </label>
+          </section>
 
-          <div className="form-group">
-            <label htmlFor="prod-img" className="form-label">Or Image URL</label>
-            <input
-              id="prod-img"
-              type="text"
-              className="form-input"
-              placeholder="https://..."
-              value={form.imageUrl}
-              onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-            />
-          </div>
+          <section className="admin-form-section" aria-labelledby="admin-details-heading">
+            <h3 id="admin-details-heading" className="admin-form-section-title">Product details</h3>
+            <div className="admin-form-grid">
+              <label className="admin-form-field" htmlFor="prod-brand">
+                <span>Brand <span className="admin-required">*</span></span>
+                <input
+                  id="prod-brand"
+                  value={form.brand}
+                  onChange={(e) => setForm((prev) => ({ ...prev, brand: e.target.value }))}
+                  autoComplete="organization"
+                  required
+                />
+              </label>
 
-          <div className="form-group">
-            <label htmlFor="prod-brand" className="form-label">Brand</label>
-            <input
-              id="prod-brand"
-              className="form-input"
-              value={form.brand}
-              onChange={(e) => setForm({ ...form, brand: e.target.value })}
-              required
-            />
-          </div>
+              <label className="admin-form-field" htmlFor="prod-name">
+                <span>Model / product name <span className="admin-required">*</span></span>
+                <input
+                  id="prod-name"
+                  value={form.name}
+                  onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+                  required
+                />
+              </label>
 
-          <div className="form-group">
-            <label htmlFor="prod-name" className="form-label">Model / Product Name</label>
-            <input
-              id="prod-name"
-              className="form-input"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              required
-            />
-          </div>
+              <label className="admin-form-field" htmlFor="prod-cat">
+                <span>Category <span className="admin-required">*</span></span>
+                <select
+                  id="prod-cat"
+                  value={form.category}
+                  onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
+                >
+                  <option value="components">PC Parts &amp; Components</option>
+                  <option value="laptops">Laptops</option>
+                  <option value="monitors">Monitors</option>
+                </select>
+              </label>
 
-          <div className="form-group">
-            <label htmlFor="prod-cat" className="form-label">Category</label>
-            <select
-              id="prod-cat"
-              className="form-input"
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              <label className="admin-form-field" htmlFor="prod-price">
+                <span>Price (PHP) <span className="admin-required">*</span></span>
+                <input
+                  id="prod-price"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0.00"
+                  value={form.price}
+                  onChange={(e) => setForm((prev) => ({ ...prev, price: e.target.value }))}
+                  required
+                />
+              </label>
+
+              <label className="admin-form-field" htmlFor="prod-stock">
+                <span>Stock quantity <span className="admin-required">*</span></span>
+                <input
+                  id="prod-stock"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  value={form.stock}
+                  onChange={(e) => setForm((prev) => ({ ...prev, stock: e.target.value }))}
+                  required
+                />
+              </label>
+            </div>
+          </section>
+
+          <section className="admin-form-section" aria-labelledby="admin-description-heading">
+            <h3 id="admin-description-heading" className="admin-form-section-title">Specifications</h3>
+            <label className="admin-form-field" htmlFor="prod-desc">
+              <span>Description <span className="admin-field-optional">Optional</span></span>
+              <textarea
+                id="prod-desc"
+                rows={4}
+                placeholder="Add key specs, compatibility details, or other useful information."
+                value={form.description}
+                onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
+              />
+            </label>
+          </section>
+
+          {feedback && sheetOpen && (
+            <div
+              className={`admin-form-feedback ${feedback.type === 'error' ? 'is-error' : 'is-success'}`}
+              role={feedback.type === 'error' ? 'alert' : 'status'}
             >
-              <option value="components">PC Parts & Components</option>
-              <option value="laptops">Laptops</option>
-              <option value="monitors">Monitors</option>
-            </select>
-          </div>
+              {feedback.text}
+            </div>
+          )}
 
-          <div className="form-group">
-            <label htmlFor="prod-price" className="form-label">Price (PHP)</label>
-            <input
-              id="prod-price"
-              type="number"
-              className="form-input"
-              value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
-              required
-            />
+          <div className="admin-form-actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setSheetOpen(false)}
+              disabled={saving || uploadingPhoto}
+            >
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary" disabled={saving || uploadingPhoto}>
+              {saving ? 'Saving...' : editingId ? 'Save changes' : 'Add product'}
+            </button>
           </div>
-
-          <div className="form-group">
-            <label htmlFor="prod-stock" className="form-label">Stock Quantity</label>
-            <input
-              id="prod-stock"
-              type="number"
-              className="form-input"
-              value={form.stock}
-              onChange={(e) => setForm({ ...form, stock: e.target.value })}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="prod-desc" className="form-label">Specifications / Description</label>
-            <textarea
-              id="prod-desc"
-              rows={2}
-              className="form-input"
-              value={form.description}
-              onChange={(e) => setForm({ ...form, description: e.target.value })}
-            />
-          </div>
-
-          <button type="submit" className="btn btn-primary btn-block" disabled={saving || uploadingPhoto}>
-            {saving ? 'Saving...' : editingId ? 'Update Product' : 'Create Product'}
-          </button>
         </form>
       </BottomSheet>
     </section>
