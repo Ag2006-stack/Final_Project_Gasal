@@ -65,8 +65,7 @@ export default function Cart() {
           <img
             src={item.imageUrl || '/icons/icon-192x192.png'}
             alt={item.name}
-            style={{ width: '64px', height: '64px', borderRadius: '10px', objectFit: 'cover', background: '#eef2f7' }}
-          />
+            style={{ width: '64px', height: '64px', borderRadius: '10px', objectFit: 'cover', background: '#eef2f7' }} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = "/favicon.svg"; }} />
           <div style={{ flex: 1 }}>
             <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{item.name}</div>
             <div style={{ color: '#1d4ed8', fontWeight: 800 }}>{formatCurrency(item.price)}</div>
